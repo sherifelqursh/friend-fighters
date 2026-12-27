@@ -1,0 +1,8 @@
+dist/
+.firebaserc
+build_standalone.py
+assets/rigs/*/qa_composite.png
+assets/rigs/*/*.py
+assets/rigs/_eye_backup/
+*.log
+.DS_Store

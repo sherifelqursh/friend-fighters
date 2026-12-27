@@ -1,0 +1,75 @@
+{
+  "id": "youssef_sharara",
+  "parts": {
+    "head_idle": {
+      "src": "assets/rigs/youssef_sharara/head_idle.png",
+      "w": 260,
+      "h": 280,
+      "pivotX": 0.5852,
+      "pivotY": 0.9057
+    },
+    "head_attack": {
+      "src": "assets/rigs/youssef_sharara/head_attack.png",
+      "w": 260,
+      "h": 280,
+      "pivotX": 0.5706,
+      "pivotY": 0.9164
+    },
+    "head_hit": {
+      "src": "assets/rigs/youssef_sharara/head_hit.png",
+      "w": 249,
+      "h": 280,
+      "pivotX": 0.5935,
+      "pivotY": 0.9057
+    },
+    "torso": {
+      "src": "assets/rigs/youssef_sharara/torso.png",
+      "w": 264,
+      "h": 296,
+      "pivotX": 0.5,
+      "pivotY": 0.5
+    },
+    "fist_back": {
+      "src": "assets/rigs/youssef_sharara/fist_back.png",
+      "w": 162,
+      "h": 165,
+      "pivotX": 0.5,
+      "pivotY": 0.52
+    },
+    "fist_front": {
+      "src": "assets/rigs/youssef_sharara/fist_front.png",
+      "w": 165,
+      "h": 161,
+      "pivotX": 0.48,
+      "pivotY": 0.52
+    },
+    "shoe_back": {
+      "src": "assets/rigs/youssef_sharara/shoe_back.png",
+      "w": 176,
+      "h": 113,
+      "pivotX": 0.55,
+      "pivotY": 0.28
+    },
+    "shoe_front": {
+      "src": "assets/rigs/youssef_sharara/shoe_front.png",
+      "w": 176,
+      "h": 146,
+      "pivotX": 0.44,
+      "pivotY": 0.28
+    },
+    "special": {
+      "src": "assets/rigs/youssef_sharara/special.png",
+      "w": 240,
+      "h": 152,
+      "pivotX": 0.5,
+      "pivotY": 0.5
+    }
+  },
+  "layout": {
+    "scale": 1.12,
+    "headScale": 1.04,
+    "torsoScale": 1.1,
+    "fistScale": 1.08,
+    "shoeScale": 1.06
+  }
+}

@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#120e16" />
+  <title>FRIEND FIGHTERS — Arcade Brawler</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,700;1,800;1,900&family=Inter:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+
+    <!-- ==================== 1. HOME / TITLE SCREEN ==================== -->
+    <section id="home-screen" class="screen screen--home" aria-label="Friend Fighters Home">
+      <!-- Live Animated Rayman Stage Background -->
+      <div class="home-stage-layer" aria-hidden="true">
+        <canvas id="home-stage-canvas" class="home-stage-canvas"></canvas>
+        <div class="home-stage-vignette"></div>
+      </div>
+
+      <!-- Slanted Mute Button (top-left of stage area on desktop, top-right on mobile) -->
+      <button id="btn-mute-home" class="stage-mute-btn" type="button" aria-pressed="false" title="Toggle Sound">
+        <span data-mute-icon aria-hidden="true">🔊</span>
+      </button>
+
+      <!-- Left Slanted Off-White Panel with Crimson Diagonal Stripe -->
+      <aside class="home-panel">
+        <div class="home-panel__stripe" aria-hidden="true"></div>
+        <div class="home-panel__bg" aria-hidden="true"></div>
+
+        <div class="home-panel__content">
+          <div class="home-top-rule" aria-hidden="true"></div>
+
+          <header class="home-brand">
+            <h1 class="home-logo" aria-label="Friend Fighters">
+              <span class="home-logo__top">FRIEND</span>
+              <span class="home-logo__bottom-row">
+                <svg class="home-logo__slash" viewBox="0 0 88 54" aria-hidden="true">
+                  <polygon points="8,42 78,10 84,22 14,50" fill="#e51d2e" />
+                  <polygon points="48,2 60,4 48,52 36,50" fill="#e51d2e" />
+                </svg>
+                <span class="home-logo__bottom">FIGHTERS</span>
+              </span>
+            </h1>
+          </header>
+
+          <nav class="home-menu" aria-label="Main Menu">
+            <div class="menu-divider"><span>ONLINE</span></div>
+
+            <button id="btn-home-online" class="slant-btn slant-btn--crimson slant-btn--xl" type="button">
+              <span class="slant-btn__inner">
+                <span class="slant-btn__title">1V1 ONLINE</span>
+                <span class="slant-btn__sub">PLAY OVER THE INTERNET</span>
+              </span>
+            </button>
+
+            <div class="menu-divider"><span>PLAY</span></div>
+
+            <button id="btn-home-cpu" class="slant-btn slant-btn--cobalt slant-btn--lg" type="button">
+              <span class="slant-btn__inner">
+                <span class="slant-btn__title">1V1 VS CPU</span>
+              </span>
+            </button>
+
+            <div class="home-btn-row">
+              <button id="btn-home-local" class="slant-btn slant-btn--outline slant-btn--md" type="button">
+                <span class="slant-btn__inner">
+                  <span class="slant-btn__title">1V1 LOCAL</span>
+                </span>
+              </button>
+              <button id="btn-home-training" class="slant-btn slant-btn--outline slant-btn--md" type="button">
+                <span class="slant-btn__inner">
+                  <span class="slant-btn__title">TRAINING</span>
+                </span>
+              </button>
+            </div>
+
+            <div class="home-btn-row home-btn-row--utility">
+              <button id="btn-open-balance-home" class="slant-btn slant-btn--outline slant-btn--sm" type="button">
+                <span class="slant-btn__inner">
+                  <span class="slant-btn__title">⚙ BALANCE LAB</span>
+                </span>
+              </button>
+              <button id="btn-open-controls" class="slant-btn slant-btn--outline slant-btn--sm" type="button">
+                <span class="slant-btn__inner">
+                  <span class="slant-btn__title">CONTROLS</span>
+                </span>
+              </button>
+            </div>
+          </nav>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ==================== 2. CHARACTER SELECT SCREEN ==================== -->
+    <section id="select-screen" class="screen screen--select" aria-label="Character Select" hidden>
+      <!-- Top Header Bar -->
+      <header class="select-topbar">
+        <div class="select-topbar__left">
+          <button id="btn-select-back" class="circle-back-btn" type="button" title="Back to Home" aria-label="Back to Home">
+            <span>↩</span>
+          </button>
+          <div id="select-mode-pill" class="top-slant-pill top-slant-pill--mode">
+            <span>1V1 VS CPU</span>
+          </div>
+        </div>
+
+        <div class="select-topbar__center">
+          <!-- Slanted Cream Stocks Selector -->
+          <div id="stocks-control" class="stocks-pill" role="group" aria-label="Match Stocks">
+            <span class="stocks-pill__heart" aria-hidden="true">♥</span>
+            <button id="btn-stocks-dec" class="stocks-pill__arrow" type="button" aria-label="Decrease Stocks">◀</button>
+            <span id="stocks-value" class="stocks-pill__num">3</span>
+            <button id="btn-stocks-inc" class="stocks-pill__arrow" type="button" aria-label="Increase Stocks">▶</button>
+          </div>
+
+          <!-- Compact Slanted Stage Selector -->
+          <div id="stage-control" class="stage-pill" role="group" aria-label="Arena Stage">
+            <button id="btn-stage-prev" class="stage-pill__arrow" type="button" aria-label="Previous Stage">◀</button>
+            <span class="stage-pill__label">
+              <span id="stage-dot" class="stage-pill__dot" aria-hidden="true"></span>
+              <span id="stage-name">SUNSET ROOFTOP</span>
+            </span>
+            <button id="btn-stage-next" class="stage-pill__arrow" type="button" aria-label="Next Stage">▶</button>
+          </div>
+        </div>
+
+        <div class="select-topbar__right">
+          <!-- CPU Difficulty Toggle (shown in CPU mode) -->
+          <div id="cpu-diff-wrap" class="cpu-diff-wrap">
+            <span class="cpu-diff-label">CPU</span>
+            <button id="btn-cpu-diff" class="top-slant-pill top-slant-pill--diff" type="button" title="Cycle CPU Difficulty">
+              <span id="cpu-diff-value">NORMAL</span>
+            </button>
+          </div>
+
+          <!-- Online Room Badge (shown in Online mode) -->
+          <div id="online-status-badge" class="online-status-badge" hidden>
+            <span id="online-status-text">ROOM ----</span>
+            <button id="btn-online-leave" class="online-leave-btn" type="button" title="Disconnect Online Match" aria-label="Disconnect">✕</button>
+          </div>
+
+          <!-- Balance Lab Compact Icon Button -->
+          <button id="btn-open-balance-select" class="top-slant-pill top-slant-pill--icon" type="button" title="Balance Lab" aria-label="Open Balance Lab">
+            <span>⚙</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Middle Roster Grid (5x2 + Tall Random Card) -->
+      <section class="select-roster-band" aria-label="Fighter Roster">
+        <div id="roster-grid" class="roster-grid">
+          <!-- 10 fighter tiles populated dynamically -->
+        </div>
+
+        <button id="btn-random-tile" class="random-tile" type="button" title="Random Fighter">
+          <span class="random-tile__q" aria-hidden="true">?</span>
+          <span class="random-tile__name">RANDOM</span>
+        </button>
+      </section>
+
+      <!-- Bottom 1v1 Fighter Showcase Cards + FIGHT! CTA -->
+      <section class="select-showcase-band" aria-label="Selected Fighters">
+        <!-- P1 Crimson Showcase Card -->
+        <article id="showcase-p1" class="showcase-card showcase-card--p1 is-picking" tabindex="0" aria-label="Player 1 fighter card">
+          <div class="showcase-card__top">
+            <div class="showcase-sig-tag">
+              <span id="showcase-p1-sig">JETT DASH</span>
+            </div>
+            <div class="showcase-slot-wrap">
+              <span id="showcase-p1-ready" class="ready-chip" hidden>READY ✓</span>
+              <span id="showcase-p1-slot" class="showcase-slot-label">P1</span>
+            </div>
+          </div>
+
+          <div class="showcase-card__stage">
+            <canvas id="showcase-canvas-p1" class="showcase-canvas" width="320" height="260"></canvas>
+          </div>
+
+          <div class="showcase-card__footer">
+            <div class="showcase-nameplate">
+              <span id="showcase-p1-name">SHERIF</span>
+            </div>
+            <div id="showcase-p1-moves" class="showcase-moves">Rapid Punches • Jett Dash</div>
+          </div>
+        </article>
+
+        <!-- Center Action Column -->
+        <div class="showcase-center">
+          <div id="pick-indicator" class="pick-pill pick-pill--p1"><span>PICKING P1</span></div>
+
+          <button id="btn-fight" class="fight-cta" type="button">
+            <span id="btn-fight-label">FIGHT!</span>
+          </button>
+
+          <button id="btn-swap-fighters" class="swap-btn" type="button" title="Swap P1 and P2">
+            <span>⇄ SWAP</span>
+          </button>
+        </div>
+
+        <!-- P2 / CPU / ONLINE Cobalt Showcase Card -->
+        <article id="showcase-p2" class="showcase-card showcase-card--p2" tabindex="0" aria-label="Player 2 fighter card">
+          <div class="showcase-card__top">
+            <div class="showcase-sig-tag">
+              <span id="showcase-p2-sig">SLIDE KICK</span>
+            </div>
+            <div class="showcase-slot-wrap">
+              <span id="showcase-p2-ready" class="ready-chip" hidden>READY ✓</span>
+              <span id="showcase-p2-slot" class="showcase-slot-label">CPU</span>
+            </div>
+          </div>
+
+          <div class="showcase-card__stage">
+            <canvas id="showcase-canvas-p2" class="showcase-canvas" width="320" height="260"></canvas>
+          </div>
+
+          <div class="showcase-card__footer">
+            <div class="showcase-nameplate">
+              <span id="showcase-p2-name">HASAN</span>
+            </div>
+            <div id="showcase-p2-moves" class="showcase-moves">Soccer Kick • Slide Kick</div>
+          </div>
+        </article>
+      </section>
+    </section>
+
+    <!-- ==================== 3. LIVE ARENA SCREEN ==================== -->
+    <section id="arena-screen" class="screen screen--arena" aria-label="Battle Arena" hidden>
+      <!-- Top Slanted Arcade HUD -->
+      <header class="arena-hud">
+        <!-- P1 Crimson HUD -->
+        <div class="hud-fighter hud-fighter--p1">
+          <div class="hud-portrait-wrap hud-portrait-wrap--p1">
+            <img id="hud-p1-portrait" class="hud-portrait" src="" alt="P1 portrait" />
+            <span id="hud-p1-tag" class="hud-tag hud-tag--p1">P1</span>
+          </div>
+          <div class="hud-bars">
+            <div class="hud-name-row">
+              <span id="hud-p1-name" class="hud-name">SHERIF</span>
+              <span id="hud-p1-stocks" class="hud-stocks" aria-label="Player 1 stocks"></span>
+              <span id="hud-p1-status" class="hud-status-chips"></span>
+              <span id="hud-p1-hp-text" class="hud-hp-text">100</span>
+            </div>
+            <div class="hp-track">
+              <div id="hud-p1-hp-trail" class="hp-trail"></div>
+              <div id="hud-p1-hp-fill" class="hp-fill hp-fill--p1"></div>
+            </div>
+            <div class="sub-bars">
+              <div class="sig-meter" id="hud-p1-sig-meter">
+                <div id="hud-p1-sig-fill" class="sig-fill"></div>
+                <span id="hud-p1-sig-label" class="meter-label">READY!</span>
+              </div>
+              <div class="res-meter is-hidden" id="hud-p1-res-meter">
+                <div id="hud-p1-res-fill" class="res-fill"></div>
+                <span id="hud-p1-res-label" class="meter-label">10 / 10</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center Arena Controls -->
+        <div class="hud-center">
+          <div id="hud-mode-badge" class="hud-mode-badge"><span>1V1 VS CPU</span></div>
+          <div class="hud-btn-row">
+            <button id="btn-pause" class="hud-btn" type="button" title="Pause (Esc)">⏸</button>
+            <button id="btn-balance-arena" class="hud-btn hud-btn--gold" type="button" title="Balance Lab">⚙</button>
+            <button id="btn-toggle-touch" class="hud-btn" type="button" title="Toggle Touch Pad" aria-pressed="false">📱</button>
+            <button id="btn-mute-arena" class="hud-btn" type="button" title="Toggle Sound" aria-pressed="false">🔊</button>
+            <button id="btn-back-roster" class="hud-btn hud-btn--danger" type="button" title="Back to Select">↩</button>
+          </div>
+        </div>
+
+        <!-- P2 / CPU / ONLINE Cobalt HUD -->
+        <div class="hud-fighter hud-fighter--p2">
+          <div class="hud-bars">
+            <div class="hud-name-row hud-name-row--p2">
+              <span id="hud-p2-hp-text" class="hud-hp-text">100</span>
+              <span id="hud-p2-status" class="hud-status-chips"></span>
+              <span id="hud-p2-stocks" class="hud-stocks" aria-label="Player 2 stocks"></span>
+              <span id="hud-p2-name" class="hud-name">HASAN</span>
+            </div>
+            <div class="hp-track">
+              <div id="hud-p2-hp-trail" class="hp-trail hp-trail--p2"></div>
+              <div id="hud-p2-hp-fill" class="hp-fill hp-fill--p2"></div>
+            </div>
+            <div class="sub-bars sub-bars--p2">
+              <div class="res-meter is-hidden" id="hud-p2-res-meter">
+                <div id="hud-p2-res-fill" class="res-fill"></div>
+                <span id="hud-p2-res-label" class="meter-label">10 / 10</span>
+              </div>
+              <div class="sig-meter" id="hud-p2-sig-meter">
+                <div id="hud-p2-sig-fill" class="sig-fill"></div>
+                <span id="hud-p2-sig-label" class="meter-label">READY!</span>
+              </div>
+            </div>
+          </div>
+          <div class="hud-portrait-wrap hud-portrait-wrap--p2">
+            <img id="hud-p2-portrait" class="hud-portrait" src="" alt="P2 portrait" />
+            <span id="hud-p2-tag" class="hud-tag hud-tag--p2">CPU</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Responsive 16:9 Canvas Stage -->
+      <div class="canvas-stage">
+        <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+        <!-- Multi-Touch Mobile Controls Overlay -->
+        <div id="touch-overlay" class="touch-overlay" hidden aria-label="On-screen touch controls">
+          <div class="touch-left" id="touch-dpad">
+            <div class="touch-dpad-row">
+              <button class="touch-btn touch-btn--dir" data-touch-action="left" type="button" aria-label="Move Left">◀</button>
+              <button class="touch-btn touch-btn--dir" data-touch-action="right" type="button" aria-label="Move Right">▶</button>
+            </div>
+            <div class="touch-dpad-row touch-dpad-row--down">
+              <button class="touch-btn touch-btn--down" data-touch-action="down" type="button" aria-label="Drop Through">▼ DROP</button>
+            </div>
+          </div>
+
+          <div class="touch-right">
+            <button class="touch-btn touch-btn--jump" data-touch-action="up" type="button" aria-label="Jump">
+              <span class="touch-btn__title">JUMP</span>
+              <span class="touch-btn__sub">HOLD GLIDE</span>
+            </button>
+            <div class="touch-action-pair">
+              <button class="touch-btn touch-btn--attack" data-touch-action="attack" type="button" aria-label="Basic Attack">
+                <span class="touch-btn__title">ATTACK</span>
+                <span class="touch-btn__sub">TAP / HOLD</span>
+              </button>
+              <button id="touch-btn-sig" class="touch-btn touch-btn--sig is-ready" data-touch-action="sig" type="button" aria-label="Signature Ability">
+                <span class="touch-btn__cd-fill" id="touch-sig-fill"></span>
+                <span class="touch-btn__title">SPECIAL</span>
+                <span class="touch-btn__sub" id="touch-sig-label">READY!</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div id="pause-overlay" class="stage-overlay" hidden role="dialog" aria-modal="true" aria-label="Game Paused">
+          <div class="overlay-card overlay-card--pause">
+            <div class="overlay-kicker">MATCH PAUSED</div>
+            <h2 class="overlay-title">PAUSED</h2>
+            <div class="overlay-actions">
+              <button id="btn-resume" class="slant-btn slant-btn--cobalt slant-btn--md" type="button">
+                <span class="slant-btn__inner"><span class="slant-btn__title">▶ RESUME</span></span>
+              </button>
+              <button id="btn-pause-restart" class="slant-btn slant-btn--outline-dark slant-btn--md" type="button">
+                <span class="slant-btn__inner"><span class="slant-btn__title">↻ RESTART MATCH</span></span>
+              </button>
+              <button id="btn-pause-balance" class="slant-btn slant-btn--outline-dark slant-btn--md" type="button">
+                <span class="slant-btn__inner"><span class="slant-btn__title">⚙ BALANCE LAB</span></span>
+              </button>
+              <button id="btn-pause-roster" class="slant-btn slant-btn--outline-dark slant-btn--md" type="button">
+                <span class="slant-btn__inner"><span class="slant-btn__title">↩ CHARACTER SELECT</span></span>
+              </button>
+              <button id="btn-pause-home" class="slant-btn slant-btn--crimson slant-btn--sm" type="button">
+                <span class="slant-btn__inner"><span class="slant-btn__title">HOME</span></span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- KO / Victory Overlay -->
+        <div id="victory-overlay" class="stage-overlay" hidden role="dialog" aria-modal="true" aria-label="Match Victory">
+          <div id="victory-card" class="overlay-card overlay-card--victory">
+            <div class="overlay-kicker overlay-kicker--ko">K.O. VICTORY!</div>
+            <div class="victory-visual">
+              <canvas id="victory-puppet-canvas" class="victory-puppet-canvas" width="240" height="210"></canvas>
+              <img id="victory-portrait" class="victory-portrait" src="" alt="Winner portrait" hidden />
+            </div>
+            <h2 id="victory-title" class="overlay-title victory-title">SHERIF WINS!</h2>
+            <p id="victory-sub" class="overlay-sub">PLAYER 1 TAKES THE MATCH</p>
+            <div id="victory-stocks-summary" class="victory-stocks-summary"></div>
+            <div class="overlay-actions overlay-actions--row">
+              <button id="btn-rematch" class="slant-btn slant-btn--crimson slant-btn--md" type="button">
+                <span class="slant-btn__inner"><span class="slant-btn__title">⚔ REMATCH</span></span>
+              </button>
+              <button id="btn-victory-roster" class="slant-btn slant-btn--cobalt slant-btn--md" type="button">
+                <span class="slant-btn__inner"><span class="slant-btn__title">CHARACTER SELECT</span></span>
+              </button>
+              <button id="btn-victory-home" class="slant-btn slant-btn--outline-dark slant-btn--md" type="button">
+                <span class="slant-btn__inner"><span class="slant-btn__title">HOME</span></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ONLINE 1V1 MODAL ==================== -->
+    <div id="online-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="online-modal-title">
+      <div class="modal-panel modal-panel--online">
+        <header class="modal-header">
+          <div class="modal-header__left">
+            <h2 id="online-modal-title" class="modal-title">1V1 ONLINE</h2>
+            <span id="online-detect-pill" class="detect-pill">CHECKING...</span>
+          </div>
+          <button id="btn-close-online" class="close-btn" type="button" aria-label="Close Online Modal">✕</button>
+        </header>
+
+        <!-- Mode Tabs: Room Code (WS) vs Direct P2P (WebRTC) -->
+        <div class="online-tabs" role="tablist" aria-label="Connection Mode">
+          <button id="tab-online-ws" class="online-tab is-active" data-online-tab="ws" role="tab" aria-selected="true" type="button">
+            <span>ROOM CODE</span>
+          </button>
+          <button id="tab-online-p2p" class="online-tab" data-online-tab="p2p" role="tab" aria-selected="false" type="button">
+            <span>DIRECT P2P CODE</span>
+          </button>
+        </div>
+
+        <!-- TAB 1: ROOM CODE (WebSocket Server) -->
+        <div id="online-panel-ws" class="online-panel">
+          <div id="ws-offline-note" class="online-note" hidden>
+            Game server not detected on this URL. Switch to <strong>DIRECT P2P CODE</strong> to connect peer-to-peer over the internet with zero server!
+          </div>
+
+          <div class="online-split">
+            <div class="online-card">
+              <h3 class="online-card__title">CREATE ROOM</h3>
+              <p class="online-card__desc">Host a private 1v1 lobby and share the 4-letter code or invite link.</p>
+              <button id="btn-ws-create" class="slant-btn slant-btn--crimson slant-btn--md" type="button">
+                <span class="slant-btn__inner"><span class="slant-btn__title">CREATE ROOM</span></span>
+              </button>
+
+              <div id="ws-room-created" class="room-code-box" hidden>
+                <div class="room-code-label">ROOM CODE</div>
+                <div id="ws-room-code-display" class="room-code-big">----</div>
+                <div class="room-code-actions">
+                  <button id="btn-ws-copy-code" class="mini-slant-btn" type="button">COPY CODE</button>
+                  <button id="btn-ws-copy-link" class="mini-slant-btn mini-slant-btn--cobalt" type="button">COPY INVITE LINK</button>
+                </div>
+                <div id="ws-host-waiting" class="waiting-line">Waiting for opponent to join...</div>
+              </div>
+            </div>
+
+            <div class="online-card">
+              <h3 class="online-card__title">JOIN ROOM</h3>
+              <p class="online-card__desc">Enter your friend's 4-letter Room Code to jump straight into Character Select.</p>
+              <div class="room-join-row">
+                <input id="ws-room-input" class="code-input code-input--room" type="text" maxlength="6" placeholder="ABCD" autocomplete="off" spellcheck="false" />
+                <button id="btn-ws-join" class="slant-btn slant-btn--cobalt slant-btn--md" type="button">
+                  <span class="slant-btn__inner"><span class="slant-btn__title">CONNECT</span></span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: DIRECT P2P (Serverless WebRTC over Internet) -->
+        <div id="online-panel-p2p" class="online-panel" hidden>
+          <div class="online-split">
+            <div class="online-card">
+              <h3 class="online-card__title">HOST MATCH</h3>
+              <p class="online-card__desc">1. Generate an Offer Code &amp; send it to your friend. 2. Paste their Answer Code below.</p>
+              <button id="btn-p2p-host" class="slant-btn slant-btn--crimson slant-btn--sm" type="button">
+                <span class="slant-btn__inner"><span class="slant-btn__title">GENERATE OFFER CODE</span></span>
+              </button>
+
+              <div id="p2p-host-offer-wrap" class="p2p-step" hidden>
+                <label class="p2p-label" for="p2p-offer-out">YOUR OFFER CODE (SEND TO FRIEND)</label>
+                <div class="p2p-copy-row">
+                  <textarea id="p2p-offer-out" class="code-textarea" rows="2" readonly></textarea>
+                  <button id="btn-p2p-copy-offer" class="mini-slant-btn mini-slant-btn--cobalt" type="button">COPY CODE</button>
+                </div>
+
+                <label class="p2p-label" for="p2p-answer-in">PASTE FRIEND'S ANSWER CODE</label>
+                <textarea id="p2p-answer-in" class="code-textarea" rows="2" placeholder="Paste FF2:... code here"></textarea>
+                <button id="btn-p2p-complete" class="slant-btn slant-btn--cobalt slant-btn--sm" type="button">
+                  <span class="slant-btn__inner"><span class="slant-btn__title">CONNECT!</span></span>
+                </button>
+              </div>
+            </div>
+
+            <div class="online-card">
+              <h3 class="online-card__title">JOIN MATCH</h3>
+              <p class="online-card__desc">1. Paste Host's Offer Code below. 2. Send back your Answer Code to connect live!</p>
+
+              <label class="p2p-label" for="p2p-offer-in">PASTE HOST'S OFFER CODE</label>
+              <textarea id="p2p-offer-in" class="code-textarea" rows="2" placeholder="Paste FF1:... code here"></textarea>
+              <button id="btn-p2p-join" class="slant-btn slant-btn--cobalt slant-btn--sm" type="button">
+                <span class="slant-btn__inner"><span class="slant-btn__title">GENERATE ANSWER</span></span>
+              </button>
+
+              <div id="p2p-guest-answer-wrap" class="p2p-step" hidden>
+                <label class="p2p-label" for="p2p-answer-out">YOUR ANSWER CODE (SEND TO HOST)</label>
+                <div class="p2p-copy-row">
+                  <textarea id="p2p-answer-out" class="code-textarea" rows="2" readonly></textarea>
+                  <button id="btn-p2p-copy-answer" class="mini-slant-btn mini-slant-btn--crimson" type="button">COPY ANSWER</button>
+                </div>
+                <div class="waiting-line">Waiting for Host to paste your answer...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="online-modal-footer">
+          <div id="online-modal-status" class="online-status-line">Choose Room Code or Direct P2P to challenge a friend 1v1.</div>
+        </footer>
+      </div>
+    </div>
+
+    <!-- ==================== BALANCE LAB MODAL ==================== -->
+    <div id="balance-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="balance-modal-title">
+      <div class="modal-panel modal-panel--wide">
+        <header class="modal-header">
+          <div>
+            <h2 id="balance-modal-title" class="modal-title">⚙ BALANCE LAB</h2>
+            <p class="modal-subtitle">Tune speed, size, damage, cooldowns, ammo &amp; stun live — auto-saved instantly!</p>
+          </div>
+          <button id="btn-close-balance" class="close-btn" type="button" aria-label="Close Balance Lab">✕</button>
+        </header>
+
+        <div id="balance-tabs" class="balance-tabs" role="tablist" aria-label="Select Fighter to Tune">
+          <!-- 10 fighter tabs populated dynamically -->
+        </div>
+
+        <div class="balance-body">
+          <div id="balance-char-banner" class="balance-char-banner"></div>
+          <div id="balance-groups" class="balance-groups"></div>
+        </div>
+
+        <footer class="modal-footer">
+          <div class="modal-footer-left">
+            <button id="btn-reset-char" class="mini-slant-btn" type="button">↺ RESET FIGHTER</button>
+            <button id="btn-reset-all" class="mini-slant-btn mini-slant-btn--crimson" type="button">⚠ RESET ALL</button>
+          </div>
+          <div class="modal-footer-right">
+            <button id="btn-export-json" class="mini-slant-btn mini-slant-btn--cobalt" type="button">⬇ EXPORT JSON</button>
+            <button id="btn-import-json" class="mini-slant-btn" type="button">⬆ IMPORT JSON</button>
+            <input id="import-json-input" type="file" accept="application/json,.json" hidden />
+            <button id="btn-done-balance" class="mini-slant-btn mini-slant-btn--gold" type="button">✓ DONE</button>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <!-- ==================== CONTROLS GUIDE MODAL ==================== -->
+    <div id="controls-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="controls-modal-title">
+      <div class="modal-panel">
+        <header class="modal-header">
+          <div>
+            <h2 id="controls-modal-title" class="modal-title">CONTROLS</h2>
+            <p class="modal-subtitle">Desktop keyboard &amp; mobile multi-touch supported everywhere.</p>
+          </div>
+          <button id="btn-close-controls" class="close-btn" type="button" aria-label="Close Controls">✕</button>
+        </header>
+
+        <div class="controls-grid">
+          <div class="controls-card controls-card--p1">
+            <h3>PLAYER 1 / ONLINE</h3>
+            <ul class="key-list">
+              <li><span>Move Left / Right</span><span><kbd>A</kbd> <kbd>D</kbd></span></li>
+              <li><span>Jump / Double-Jump / Hold Glide</span><span><kbd>W</kbd></span></li>
+              <li><span>Drop Through Platform</span><span><kbd>S</kbd></span></li>
+              <li><span>Basic Attack (Tap or Hold)</span><span><kbd>F</kbd> / <kbd>J</kbd></span></li>
+              <li><span>Signature Ability</span><span><kbd>G</kbd> / <kbd>K</kbd></span></li>
+              <li><span>Pause Match</span><span><kbd>ESC</kbd></span></li>
+            </ul>
+          </div>
+
+          <div class="controls-card controls-card--p2">
+            <h3>PLAYER 2 (1V1 LOCAL)</h3>
+            <ul class="key-list">
+              <li><span>Move Left / Right</span><span><kbd>◀</kbd> <kbd>▶</kbd></span></li>
+              <li><span>Jump / Double-Jump / Hold Glide</span><span><kbd>▲</kbd></span></li>
+              <li><span>Drop Through Platform</span><span><kbd>▼</kbd></span></li>
+              <li><span>Basic Attack (Tap or Hold)</span><span><kbd>,</kbd> <kbd>N</kbd></span></li>
+              <li><span>Signature Ability</span><span><kbd>.</kbd> <kbd>M</kbd></span></li>
+            </ul>
+          </div>
+
+          <div class="controls-card controls-card--touch">
+            <h3>MOBILE TOUCH PAD</h3>
+            <p>Auto-enabled on phones &amp; tablets, and toggleable anytime via the 📱 button in the Arena HUD.</p>
+            <ul class="key-list">
+              <li><span>Left Pad</span><strong>◀ ▶ Move &amp; ▼ Drop</strong></li>
+              <li><span>Right Pad</span><strong>JUMP, ATTACK (Hold), SPECIAL</strong></li>
+            </ul>
+          </div>
+        </div>
+
+        <footer class="modal-footer modal-footer--end">
+          <button id="btn-done-controls" class="mini-slant-btn mini-slant-btn--cobalt" type="button">GOT IT!</button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

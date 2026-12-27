@@ -1,0 +1,75 @@
+{
+  "id": "yousof",
+  "parts": {
+    "head_idle": {
+      "src": "assets/rigs/yousof/head_idle.png",
+      "w": 247,
+      "h": 280,
+      "pivotX": 0.596,
+      "pivotY": 0.9021
+    },
+    "head_attack": {
+      "src": "assets/rigs/yousof/head_attack.png",
+      "w": 248,
+      "h": 280,
+      "pivotX": 0.5926,
+      "pivotY": 0.9057
+    },
+    "head_hit": {
+      "src": "assets/rigs/yousof/head_hit.png",
+      "w": 242,
+      "h": 280,
+      "pivotX": 0.6046,
+      "pivotY": 0.9057
+    },
+    "torso": {
+      "src": "assets/rigs/yousof/torso.png",
+      "w": 192,
+      "h": 280,
+      "pivotX": 0.5,
+      "pivotY": 0.5
+    },
+    "fist_back": {
+      "src": "assets/rigs/yousof/fist_back.png",
+      "w": 159,
+      "h": 166,
+      "pivotX": 0.48,
+      "pivotY": 0.54
+    },
+    "fist_front": {
+      "src": "assets/rigs/yousof/fist_front.png",
+      "w": 159,
+      "h": 166,
+      "pivotX": 0.52,
+      "pivotY": 0.54
+    },
+    "shoe_back": {
+      "src": "assets/rigs/yousof/shoe_back.png",
+      "w": 180,
+      "h": 126,
+      "pivotX": 0.66,
+      "pivotY": 0.24
+    },
+    "shoe_front": {
+      "src": "assets/rigs/yousof/shoe_front.png",
+      "w": 180,
+      "h": 141,
+      "pivotX": 0.34,
+      "pivotY": 0.24
+    },
+    "special": {
+      "src": "assets/rigs/yousof/special.png",
+      "w": 179,
+      "h": 180,
+      "pivotX": 0.5,
+      "pivotY": 0.5
+    }
+  },
+  "layout": {
+    "scale": 1.0,
+    "headScale": 1.0,
+    "torsoScale": 1.0,
+    "fistScale": 1.0,
+    "shoeScale": 1.0
+  }
+}

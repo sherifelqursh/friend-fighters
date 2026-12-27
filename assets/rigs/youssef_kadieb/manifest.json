@@ -1,0 +1,75 @@
+{
+  "id": "youssef_kadieb",
+  "parts": {
+    "head_idle": {
+      "src": "assets/rigs/youssef_kadieb/head_idle.png",
+      "w": 219,
+      "h": 280,
+      "pivotX": 0.4467,
+      "pivotY": 0.8789
+    },
+    "head_attack": {
+      "src": "assets/rigs/youssef_kadieb/head_attack.png",
+      "w": 219,
+      "h": 280,
+      "pivotX": 0.4467,
+      "pivotY": 0.8789
+    },
+    "head_hit": {
+      "src": "assets/rigs/youssef_kadieb/head_hit.png",
+      "w": 219,
+      "h": 280,
+      "pivotX": 0.4467,
+      "pivotY": 0.8789
+    },
+    "torso": {
+      "src": "assets/rigs/youssef_kadieb/torso.png",
+      "w": 245,
+      "h": 280,
+      "pivotX": 0.5,
+      "pivotY": 0.5
+    },
+    "fist_back": {
+      "src": "assets/rigs/youssef_kadieb/fist_back.png",
+      "w": 170,
+      "h": 165,
+      "pivotX": 0.48,
+      "pivotY": 0.55
+    },
+    "fist_front": {
+      "src": "assets/rigs/youssef_kadieb/fist_front.png",
+      "w": 170,
+      "h": 169,
+      "pivotX": 0.5,
+      "pivotY": 0.55
+    },
+    "shoe_back": {
+      "src": "assets/rigs/youssef_kadieb/shoe_back.png",
+      "w": 176,
+      "h": 160,
+      "pivotX": 0.55,
+      "pivotY": 0.28
+    },
+    "shoe_front": {
+      "src": "assets/rigs/youssef_kadieb/shoe_front.png",
+      "w": 180,
+      "h": 124,
+      "pivotX": 0.44,
+      "pivotY": 0.28
+    },
+    "special": {
+      "src": "assets/rigs/youssef_kadieb/special.png",
+      "w": 180,
+      "h": 136,
+      "pivotX": 0.42,
+      "pivotY": 0.54
+    }
+  },
+  "layout": {
+    "scale": 1.18,
+    "headScale": 0.96,
+    "torsoScale": 1.02,
+    "fistScale": 0.98,
+    "shoeScale": 1.04
+  }
+}

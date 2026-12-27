@@ -1,0 +1,89 @@
+{
+  "id": "sherif",
+  "parts": {
+    "head_idle": {
+      "src": "assets/rigs/sherif/head_idle.png",
+      "w": 303,
+      "h": 303,
+      "pivotX": 0.5487,
+      "pivotY": 0.8865
+    },
+    "head_attack": {
+      "src": "assets/rigs/sherif/head_attack.png",
+      "w": 304,
+      "h": 305,
+      "pivotX": 0.5498,
+      "pivotY": 0.8868
+    },
+    "head_hit": {
+      "src": "assets/rigs/sherif/head_hit.png",
+      "w": 303,
+      "h": 311,
+      "pivotX": 0.5463,
+      "pivotY": 0.887
+    },
+    "torso": {
+      "src": "assets/rigs/sherif/torso.png",
+      "w": 283,
+      "h": 253,
+      "pivotX": 0.54,
+      "pivotY": 0.5
+    },
+    "fist_back": {
+      "src": "assets/rigs/sherif/fist_back.png",
+      "w": 128,
+      "h": 143,
+      "pivotX": 0.48,
+      "pivotY": 0.55
+    },
+    "fist_front": {
+      "src": "assets/rigs/sherif/fist_front.png",
+      "w": 114,
+      "h": 132,
+      "pivotX": 0.5,
+      "pivotY": 0.55
+    },
+    "fist_punch": {
+      "src": "assets/rigs/sherif/fist_punch.png",
+      "w": 225,
+      "h": 152,
+      "pivotX": 0.28,
+      "pivotY": 0.52
+    },
+    "shoe_back": {
+      "src": "assets/rigs/sherif/shoe_back.png",
+      "w": 156,
+      "h": 132,
+      "pivotX": 0.55,
+      "pivotY": 0.28
+    },
+    "shoe_front": {
+      "src": "assets/rigs/sherif/shoe_front.png",
+      "w": 168,
+      "h": 129,
+      "pivotX": 0.44,
+      "pivotY": 0.28
+    },
+    "jett_wind": {
+      "src": "assets/rigs/sherif/jett_wind.png",
+      "w": 269,
+      "h": 184,
+      "pivotX": 0.52,
+      "pivotY": 0.5
+    },
+    "special": {
+      "src": "assets/rigs/sherif/jett_wind.png",
+      "w": 269,
+      "h": 184,
+      "pivotX": 0.52,
+      "pivotY": 0.5
+    }
+  },
+  "layout": {
+    "scale": 0.9,
+    "headScale": 1.0,
+    "torsoScale": 1.0,
+    "fistScale": 1.0,
+    "shoeScale": 1.0
+  }
+}

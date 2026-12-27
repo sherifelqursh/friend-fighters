@@ -1,0 +1,75 @@
+{
+  "id": "mariam",
+  "parts": {
+    "head_idle": {
+      "src": "assets/rigs/mariam/head_idle.png",
+      "w": 291,
+      "h": 309,
+      "pivotX": 0.5187,
+      "pivotY": 0.6696
+    },
+    "head_attack": {
+      "src": "assets/rigs/mariam/head_attack.png",
+      "w": 291,
+      "h": 309,
+      "pivotX": 0.5187,
+      "pivotY": 0.6696
+    },
+    "head_hit": {
+      "src": "assets/rigs/mariam/head_hit.png",
+      "w": 291,
+      "h": 309,
+      "pivotX": 0.5187,
+      "pivotY": 0.6696
+    },
+    "torso": {
+      "src": "assets/rigs/mariam/torso.png",
+      "w": 191,
+      "h": 256,
+      "pivotX": 0.5,
+      "pivotY": 0.5
+    },
+    "fist_back": {
+      "src": "assets/rigs/mariam/fist_back.png",
+      "w": 150,
+      "h": 161,
+      "pivotX": 0.5,
+      "pivotY": 0.54
+    },
+    "fist_front": {
+      "src": "assets/rigs/mariam/fist_front.png",
+      "w": 164,
+      "h": 124,
+      "pivotX": 0.46,
+      "pivotY": 0.54
+    },
+    "shoe_back": {
+      "src": "assets/rigs/mariam/shoe_back.png",
+      "w": 172,
+      "h": 159,
+      "pivotX": 0.55,
+      "pivotY": 0.28
+    },
+    "shoe_front": {
+      "src": "assets/rigs/mariam/shoe_front.png",
+      "w": 172,
+      "h": 121,
+      "pivotX": 0.44,
+      "pivotY": 0.28
+    },
+    "special": {
+      "src": "assets/rigs/mariam/special.png",
+      "w": 210,
+      "h": 210,
+      "pivotX": 0.5,
+      "pivotY": 0.5
+    }
+  },
+  "layout": {
+    "scale": 1.0,
+    "headScale": 1.0,
+    "torsoScale": 1.0,
+    "fistScale": 0.96,
+    "shoeScale": 0.96
+  }
+}
