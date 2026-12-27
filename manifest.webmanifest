@@ -1,0 +1,19 @@
+{
+  "name": "Friend Fighters",
+  "short_name": "FriendFighters",
+  "description": "2D Rayman-Style Squad Brawler",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#120e16",
+  "theme_color": "#120e16",
+  "icons": [
+    {
+      "src": "assets/portraits/sherif.jpg",
+      "sizes": "384x384",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}

@@ -2239,6 +2239,56 @@ function init() {
       });
   }
 
+  const fsBtn = document.getElementById('btn-fullscreen-arena');
+  const isFullscreen = () => Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+  const syncFsBtn = () => {
+    if (!fsBtn) return;
+    const active = isFullscreen();
+    fsBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    fsBtn.textContent = active ? '🗗' : '⛶';
+  };
+  const toggleFullscreen = async () => {
+    try {
+      if (isFullscreen()) {
+        if (document.exitFullscreen) await document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      } else {
+        const el = document.documentElement;
+        if (el.requestFullscreen) await el.requestFullscreen({ navigationUI: 'hide' });
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        if (screen.orientation && screen.orientation.lock) {
+          screen.orientation.lock('landscape').catch(() => {});
+        }
+      }
+    } catch {
+      // iOS Safari uses Add-to-Home-Screen for fullscreen
+    }
+    syncFsBtn();
+  };
+  if (fsBtn) {
+    fsBtn.addEventListener('click', toggleFullscreen);
+    document.addEventListener('fullscreenchange', syncFsBtn);
+    document.addEventListener('webkitfullscreenchange', syncFsBtn);
+  }
+
+  // Prevent iOS/mobile pinch-zoom, double-tap zoom, and long-press context menu
+  let lastTouchEnd = 0;
+  document.addEventListener('touchend', (e) => {
+    const now = Date.now();
+    if (now - lastTouchEnd <= 300) {
+      e.preventDefault();
+    }
+    lastTouchEnd = now;
+  }, { passive: false });
+  document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+  document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
+  document.addEventListener('gestureend', (e) => e.preventDefault(), { passive: false });
+  document.addEventListener('contextmenu', (e) => {
+    if (e.target && e.target.closest && e.target.closest('#touch-controls, #arena-canvas')) {
+      e.preventDefault();
+    }
+  });
+
   // Auto-open Online 1v1 Room Code join if ?room=XXXX is in the invite URL
   try {
     const params = new URLSearchParams(window.location.search);
