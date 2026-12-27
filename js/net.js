@@ -19,12 +19,24 @@
 const ICE_SERVERS = [
   { urls: 'stun:stun.l.google.com:19302' },
   { urls: 'stun:stun1.l.google.com:19302' },
+  { urls: 'stun:stun.cloudflare.com:3478' },
 ];
 
-const ICE_GATHER_TIMEOUT_MS = 2500;
+const ICE_GATHER_TIMEOUT_MS = 4500;
 const WS_CONNECT_TIMEOUT_MS = 6000;
-const P2P_CONNECT_TIMEOUT_MS = 15000;
+const PEERJS_CONNECT_TIMEOUT_MS = 12000;
+const P2P_CONNECT_TIMEOUT_MS = 18000;
 const PING_INTERVAL_MS = 2000;
+const ROOM_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const PEER_PREFIX = 'ff-brawl-room-';
+
+function randomRoomCode(len = 4) {
+  let out = '';
+  for (let i = 0; i < len; i++) {
+    out += ROOM_ALPHABET[Math.floor(Math.random() * ROOM_ALPHABET.length)];
+  }
+  return out;
+}
 
 // ---------------------------------------------------------------------------
 // Compact Signal Codec (Deflate-Raw + URL-safe Base64 with plain fallback)
@@ -172,8 +184,15 @@ export class NetClient {
     this._ws = null;
     this._pc = null;
     this._dc = null;
+    this._peer = null;
+    this._peerConn = null;
+    this._hasWsServer = null;
     this._pingInterval = null;
     this._pendingP2POpen = null;
+  }
+
+  _hasPeerJS() {
+    return typeof window !== 'undefined' && typeof window.Peer === 'function';
   }
 
   // -------------------------------------------------------------------------
@@ -248,24 +267,38 @@ export class NetClient {
     return `${proto}//${window.location.host}/ws`;
   }
 
-  async detectServer() {
+  async _detectWsServer() {
     const base = this._getHttpBase();
-    if (!base) return false;
+    if (!base) {
+      this._hasWsServer = false;
+      return false;
+    }
     try {
       const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const timer = controller ? setTimeout(() => controller.abort(), 1800) : null;
+      const timer = controller ? setTimeout(() => controller.abort(), 1400) : null;
       const res = await fetch(`${base}/api/health`, {
         method: 'GET',
         cache: 'no-store',
         signal: controller ? controller.signal : undefined,
       });
       if (timer) clearTimeout(timer);
-      if (!res.ok) return false;
+      if (!res.ok) {
+        this._hasWsServer = false;
+        return false;
+      }
       const data = await res.json();
-      return Boolean(data && data.ok && data.ws);
+      this._hasWsServer = Boolean(data && data.ok && data.ws);
+      return this._hasWsServer;
     } catch {
+      this._hasWsServer = false;
       return false;
     }
+  }
+
+  async detectServer() {
+    const wsOk = await this._detectWsServer();
+    if (wsOk) return true;
+    return this._hasPeerJS();
   }
 
   // -------------------------------------------------------------------------
@@ -316,6 +349,13 @@ export class NetClient {
   }
 
   async createRoom() {
+    if (this._hasWsServer === null) {
+      await this._detectWsServer();
+    }
+    if (!this._hasWsServer && this._hasPeerJS()) {
+      return this._createPeerJsRoom();
+    }
+
     this.close();
     const ws = await this._openWebSocket();
     this._ws = ws;
@@ -378,6 +418,13 @@ export class NetClient {
       throw new Error('Enter a valid 4-character room code.');
     }
 
+    if (this._hasWsServer === null) {
+      await this._detectWsServer();
+    }
+    if (!this._hasWsServer && this._hasPeerJS()) {
+      return this._joinPeerJsRoom(code);
+    }
+
     this.close();
     const ws = await this._openWebSocket();
     this._ws = ws;
@@ -434,6 +481,175 @@ export class NetClient {
       });
 
       ws.send(JSON.stringify({ type: 'join', roomCode: code }));
+    });
+  }
+
+  // -------------------------------------------------------------------------
+  // PeerJS Cloud 4-Letter Room Mode (Free Zero-Backend Signaling + Trickle ICE)
+  // -------------------------------------------------------------------------
+
+  _bindPeerConn(conn) {
+    this._peerConn = conn;
+
+    conn.on('data', (raw) => {
+      if (this._peerConn !== conn) return;
+      let msg = raw;
+      if (typeof raw === 'string') {
+        try {
+          msg = JSON.parse(raw);
+        } catch {
+          return;
+        }
+      }
+      if (!msg || typeof msg.type !== 'string') return;
+      this._handlePeerMessage(msg);
+    });
+
+    conn.on('close', () => {
+      if (this._peerConn !== conn) return;
+      const wasConnected = this.peerConnected;
+      this._stopPingLoop();
+      this._peerConn = null;
+      this.peerConnected = false;
+      this.pingMs = null;
+      if (wasConnected) {
+        this._emit('peer_left', { reason: 'peer_disconnected' });
+      }
+    });
+
+    conn.on('error', (err) => {
+      if (this._peerConn !== conn) return;
+      this._emit('error', { message: err?.message || 'Peer connection error.', code: 'PEER_CONN_ERROR' });
+    });
+  }
+
+  async _createPeerJsRoom(attempt = 0) {
+    this.close();
+    const code = randomRoomCode(4);
+    const peerId = `${PEER_PREFIX}${code}`;
+
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      const peer = new window.Peer(peerId, {
+        debug: 0,
+        config: { iceServers: ICE_SERVERS },
+      });
+      this._peer = peer;
+      this.mode = 'peerjs';
+      this.role = 'host';
+
+      const timer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        this.close();
+        reject(new Error('Timed out connecting to matchmaking server. Check internet and try again.'));
+      }, PEERJS_CONNECT_TIMEOUT_MS);
+
+      peer.on('open', () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        this.roomCode = code;
+        this.connected = true;
+        this.peerConnected = false;
+        const info = { roomCode: code, mode: 'peerjs', role: 'host' };
+        this._emit('connected', info);
+        resolve(info);
+      });
+
+      peer.on('connection', (conn) => {
+        if (this._peer !== peer) return;
+        if (this._peerConn && this._peerConn.open) {
+          try { conn.close(); } catch {}
+          return;
+        }
+        const onReady = () => {
+          if (this._peer !== peer) return;
+          this._bindPeerConn(conn);
+          this.peerConnected = true;
+          this._startPingLoop();
+          this._emit('peer_joined', { mode: 'peerjs', role: 'host', roomCode: this.roomCode });
+        };
+        if (conn.open) onReady();
+        else conn.on('open', onReady);
+      });
+
+      peer.on('error', (err) => {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timer);
+          if (err?.type === 'unavailable-id' && attempt < 3) {
+            this._createPeerJsRoom(attempt + 1).then(resolve, reject);
+            return;
+          }
+          this.close();
+          reject(new Error(err?.message || 'Could not create online room.'));
+          return;
+        }
+        this._emit('error', { message: err?.message || 'Online signaling error.', code: err?.type || 'PEER_ERR' });
+      });
+    });
+  }
+
+  async _joinPeerJsRoom(code) {
+    this.close();
+    const targetId = `${PEER_PREFIX}${code}`;
+
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      const peer = new window.Peer(undefined, {
+        debug: 0,
+        config: { iceServers: ICE_SERVERS },
+      });
+      this._peer = peer;
+      this.mode = 'peerjs';
+      this.role = 'guest';
+
+      const timer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        this.close();
+        reject(new Error(`Could not connect to room ${code}. Double-check the code and make sure the host has the room open.`));
+      }, PEERJS_CONNECT_TIMEOUT_MS);
+
+      peer.on('open', () => {
+        if (this._peer !== peer) return;
+        const conn = peer.connect(targetId, { reliable: true, serialization: 'json' });
+        conn.on('open', () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          this.roomCode = code;
+          this.connected = true;
+          this.peerConnected = true;
+          this._bindPeerConn(conn);
+          this._startPingLoop();
+          const info = { roomCode: code, mode: 'peerjs', role: 'guest' };
+          this._emit('connected', info);
+          this._emit('peer_joined', info);
+          resolve(info);
+        });
+        conn.on('error', (err) => {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            this.close();
+            reject(new Error(err?.message || `Failed to connect to room ${code}.`));
+          }
+        });
+      });
+
+      peer.on('error', (err) => {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timer);
+          this.close();
+          const friendly = err?.type === 'peer-unavailable'
+            ? `Room ${code} was not found. Check the 4-letter code and make sure the host is still in the lobby.`
+            : (err?.message || `Failed to join room ${code}.`);
+          reject(new Error(friendly));
+        }
+      });
     });
   }
 
@@ -671,6 +887,16 @@ export class NetClient {
 
   send(type, payload = {}) {
     if (!type) return false;
+
+    if (this.mode === 'peerjs' && this._peerConn && this._peerConn.open) {
+      try {
+        this._peerConn.send({ type, payload });
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
     const raw = JSON.stringify({ type, payload });
 
     if (this.mode === 'ws' && this._ws && this._ws.readyState === 1) {
@@ -746,6 +972,26 @@ export class NetClient {
       this._pendingP2POpen = null;
       try {
         reject(new Error('Connection closed.'));
+      } catch {
+        // ignore
+      }
+    }
+
+    if (this._peerConn) {
+      const conn = this._peerConn;
+      this._peerConn = null;
+      try {
+        conn.close();
+      } catch {
+        // ignore
+      }
+    }
+
+    if (this._peer) {
+      const peer = this._peer;
+      this._peer = null;
+      try {
+        peer.destroy();
       } catch {
         // ignore
       }
